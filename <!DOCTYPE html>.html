@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planner de Estudos Premium - 2026</title>
+  <!-- Google Fonts para uma tipografia elegante -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            title: ['Montserrat', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Estilos extras de scroll e transições finas */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(156, 163, 175, 0.5);
+      border-radius: 3px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(156, 163, 175, 0.8);
+    }
+    /* Transições suaves globais */
+    * {
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen font-sans flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Canvas para animação de confetes -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <!-- Cabeçalho Principal -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl relative overflow-hidden">
+    <!-- Efeito de fundo decorativo -->
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(99,102,241,0.15),transparent_60%)]"></div>
+    
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
+      <div class="text-center md:text-left">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Foco Total: Meta 100 Dias
+        </span>
+        <h1 class="text-3xl sm:text-4xl font-extrabold font-title tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-100 bg-clip-text text-transparent">
+          Plano de Estudo Interativo
+        </h1>
+        <p class="text-slate-300 mt-2 text-sm sm:text-base max-w-xl">
+          Matérias estrategicamente intercaladas para manter seu rendimento máximo rumo à aprovação. Organize, marque e cronometre!
+        </p>
+      </div>
+
+      <!-- Barra de Ações Rápidas & Tema -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <!-- Botão Exportar Progresso -->
+        <button onclick="exportProgress()" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 rounded-xl text-xs font-semibold transition-all shadow-md text-slate-200" title="Salvar progresso como arquivo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Exportar Backup
+        </button>
+
+        <!-- Botão Importar Progresso -->
+        <label class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/80 hover:bg-slate-800 border border-slate-700/60 rounded-xl text-xs font-semibold cursor-pointer transition-all shadow-md text-slate-200" title="Restaurar progresso de arquivo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+          Importar Backup
+          <input type="file" id="import-file" class="hidden" accept=".json" onchange="importProgress(event)">
+        </label>
+
+        <!-- Botão Limpar Tudo -->
+        <button onclick="confirmReset()" class="inline-flex items-center gap-2 px-4 py-2 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 rounded-xl text-xs font-semibold text-rose-300 transition-all shadow-md">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Limpar Progresso
+        </button>
+
+        <!-- Alternador de Tema -->
+        <button onclick="toggleTheme()" class="p-2.5 bg-slate-800/80 hover:bg-slate-800 text-amber-400 dark:text-sky-300 border border-slate-700/60 rounded-xl transition-all shadow-md" aria-label="Alterar Tema">
+          <!-- Sol -->
+          <svg id="sun-icon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+          <!-- Lua -->
+          <svg id="moon-icon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Seção Principal -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-grow w-full flex flex-col gap-6">
+
+    <!-- Painel de Estatísticas -->
+    <section class="bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800/60 p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <!-- Esquerda: Informações e Progresso Global -->
+        <div class="flex-1">
+          <div class="flex justify-between items-baseline mb-2">
+            <h2 class="text-lg font-bold font-title text-slate-800 dark:text-zinc-100 flex items-center gap-2">
+              🏆 Progresso Geral da sua Rotina
+            </h2>
+            <span id="global-perc" class="text-2xl font-black font-title text-indigo-600 dark:text-indigo-400">0%</span>
+          </div>
+          <!-- Barra de Progresso Progressiva -->
+          <div class="w-full bg-slate-100 dark:bg-zinc-800 h-4 rounded-full overflow-hidden p-0.5 border border-slate-200/50 dark:border-zinc-700/40">
+            <div id="global-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-indigo-600 to-purple-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-4 mt-3 text-xs text-slate-500 dark:text-zinc-400">
+            <span id="global-status-text">Concluídos: 0 de 0 conteúdos</span>
+            <span id="motivational-badge" class="font-medium bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 px-2 py-0.5 rounded-md">Pronto para começar!</span>
+          </div>
+        </div>
+
+        <!-- Direita: Cards Auxiliares de Estatísticas -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 lg:w-1/2">
+          <!-- Tempo Estudado -->
+          <div class="bg-slate-50 dark:bg-zinc-800/40 rounded-xl p-3 border border-slate-150 dark:border-zinc-800/50 flex flex-col justify-center">
+            <span class="text-slate-400 dark:text-zinc-500 text-[11px] font-semibold uppercase tracking-wider">Tempo de Estudo</span>
+            <span id="total-time-lbl" class="text-lg font-bold text-slate-700 dark:text-zinc-200 mt-1">0h 00m</span>
+          </div>
+          <!-- Faltam (Dificuldade média) -->
+          <div class="bg-slate-50 dark:bg-zinc-800/40 rounded-xl p-3 border border-slate-150 dark:border-zinc-800/50 flex flex-col justify-center">
+            <span class="text-slate-400 dark:text-zinc-500 text-[11px] font-semibold uppercase tracking-wider">Meta Diária</span>
+            <span class="text-lg font-bold text-slate-700 dark:text-zinc-200 mt-1">1 Aula / dia</span>
+          </div>
+          <!-- Reta Final Indicator -->
+          <div class="col-span-2 sm:col-span-1 bg-slate-50 dark:bg-zinc-800/40 rounded-xl p-3 border border-slate-150 dark:border-zinc-800/50 flex flex-col justify-center">
+            <span class="text-slate-400 dark:text-zinc-500 text-[11px] font-semibold uppercase tracking-wider">Simulados</span>
+            <span id="reta-final-count" class="text-lg font-bold text-slate-700 dark:text-zinc-200 mt-1">0/33 concluídos</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controles de Visualização, Filtros e Busca -->
+    <section class="flex flex-col gap-4">
+      <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        
+        <!-- Abas dos Meses (Scrollable no mobile) -->
+        <div class="flex gap-1.5 p-1 bg-slate-100 dark:bg-zinc-900 rounded-xl border border-slate-200/60 dark:border-zinc-800/80 overflow-x-auto custom-scrollbar whitespace-nowrap">
+          <button onclick="switchTab('julho')" id="tab-julho" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-btn bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-zinc-700/30">
+            📅 Julho 2026
+          </button>
+          <button onclick="switchTab('agosto')" id="tab-agosto" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-btn text-slate-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            📅 Agosto 2026
+          </button>
+          <button onclick="switchTab('setembro')" id="tab-setembro" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-btn text-slate-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            📅 Setembro 2026
+          </button>
+          <button onclick="switchTab('reta-final')" id="tab-reta-final" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-btn text-slate-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400">
+            ⚡ Reta Final (Out/Nov)
+          </button>
+        </div>
+
+        <!-- Seletores de Modo de Visão e Busca -->
+        <div class="flex items-center gap-2">
+          <!-- Campo de Pesquisa -->
+          <div class="relative flex-grow sm:flex-grow-0">
+            <input type="text" id="search-input" oninput="handleSearch()" placeholder="Pesquisar matéria..." class="w-full sm:w-60 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl py-2 pl-9 pr-4 text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-700 dark:text-zinc-300">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+
+          <!-- Botões Visão Lista/Grade -->
+          <div class="inline-flex p-1 bg-slate-100 dark:bg-zinc-900 rounded-xl border border-slate-200/60 dark:border-zinc-800/80">
+            <button onclick="switchView('grid')" id="view-grid-btn" class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-800 shadow-sm" title="Visão de Grade/Calendário">
+              <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+            </button>
+            <button onclick="switchView('list')" id="view-list-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300" title="Visão de Lista/Fichas">
+              <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filtros Rápidos de Disciplina (Pills) -->
+      <div class="flex flex-wrap gap-1.5 p-2 bg-white dark:bg-zinc-900/60 border border-slate-200 dark:border-zinc-800/80 rounded-2xl overflow-x-auto custom-scrollbar">
+        <button onclick="selectCategory('all')" id="cat-all" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition-all bg-indigo-600 border-indigo-600 text-white shadow-sm">
+          📚 Todas as Disciplinas
+        </button>
+        <!-- Injetado por JS -->
+        <div id="subject-pills-container" class="flex gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Área de Exibição Principal (Calendário ou Lista) -->
+    <section class="flex-grow">
+      
+      <!-- Cabeçalho Informativo Local -->
+      <div id="section-meta-header" class="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 bg-indigo-50/50 dark:bg-zinc-900 border-l-4 border-indigo-500 rounded-r-xl p-4">
+        <div>
+          <h3 id="current-period-title" class="text-sm font-bold text-slate-800 dark:text-zinc-100 uppercase tracking-wider font-title"></h3>
+          <p id="current-period-description" class="text-xs text-slate-500 dark:text-zinc-400 mt-0.5"></p>
+        </div>
+        <div class="text-xs bg-indigo-100/70 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold px-2.5 py-1 rounded-lg" id="tab-complete-percentage">
+          0% concluído
+        </div>
+      </div>
+
+      <!-- Layout do Calendário Mensal -->
+      <div id="calendar-grid-view" class="block">
+        <!-- Dias da Semana Header -->
+        <div class="grid grid-cols-5 gap-2 sm:gap-3 text-center mb-2">
+          <div class="text-xs font-bold uppercase tracking-wider py-2 rounded bg-slate-100 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400">Segunda</div>
+          <div class="text-xs font-bold uppercase tracking-wider py-2 rounded bg-slate-100 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400">Terça</div>
+          <div class="text-xs font-bold uppercase tracking-wider py-2 rounded bg-slate-100 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400">Quarta</div>
+          <div class="text-xs font-bold uppercase tracking-wider py-2 rounded bg-slate-100 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400">Quinta</div>
+          <div class="text-xs font-bold uppercase tracking-wider py-2 rounded bg-slate-100 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400">Sexta</div>
+        </div>
+        <!-- Grid de Células de Estudo -->
+        <div id="calendar-cells-grid" class="grid grid-cols-5 gap-2 sm:gap-4">
+          <!-- Injetado via JS -->
+        </div>
+      </div>
+
+      <!-- Layout Alternativo em Lista -->
+      <div id="list-view" class="hidden space-y-3">
+        <!-- Injetado via JS -->
+      </div>
+
+      <!-- Estado Vazio (Filtros sem resultados) -->
+      <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-12 px-4 bg-white dark:bg-zinc-900 rounded-2xl border border-slate-200 dark:border-zinc-800">
+        <span class="text-4xl">🔍</span>
+        <h4 class="text-base font-bold text-slate-800 dark:text-zinc-200 mt-3 font-title">Nenhum conteúdo encontrado</h4>
+        <p class="text-xs text-slate-400 dark:text-zinc-500 mt-1 max-w-xs">Não existem matérias correspondentes aos filtros selecionados para este mês.</p>
+        <button onclick="clearAllFilters()" class="mt-4 px-4 py-2 bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-xs font-bold rounded-xl transition-all">Limpar Filtros</button>
+      </div>
+
+    </section>
+
+    <!-- Legenda dos Ícones e Código de Cores -->
+    <section class="bg-white dark:bg-zinc-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-zinc-800/60 shadow-sm mt-4">
+      <h3 class="text-xs font-bold font-title uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-4">💡 Legenda de Disciplinas & Cores</h3>
+      <div id="legends-wrapper" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
+        <!-- Injetado via JS dinamicamente para manter coerência visual -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="mt-12 bg-slate-900 text-slate-400 border-t border-slate-800 text-center py-6 text-xs relative">
+    <div class="max-w-7xl mx-auto px-4">
+      <p class="font-medium text-slate-300">📅 Calendário de Estudos Personalizado - 2026</p>
+      <p class="mt-1 text-slate-500">Desenvolvido com foco e disciplina para otimizar seus resultados de forma flexível e eficiente.</p>
+    </div>
+  </footer>
+
+  <!-- Modal do Drawer de Detalhes da Célula -->
+  <div id="day-modal" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 p-4">
+    <!-- Caixa do Modal -->
+    <div class="bg-white dark:bg-zinc-900 rounded-3xl w-full max-w-lg overflow-hidden border border-slate-100 dark:border-zinc-800 shadow-2xl flex flex-col transform scale-95 transition-all duration-300">
+      
+      <!-- Header do Modal -->
+      <div id="modal-accent-header" class="p-6 text-white relative">
+        <button onclick="closeModal()" class="absolute top-4 right-4 p-1.5 rounded-full bg-black/20 hover:bg-black/30 transition-all text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <span id="modal-date" class="text-[10px] uppercase tracking-widest font-extrabold bg-white/20 px-2.5 py-1 rounded-full inline-block mb-3"></span>
+        <h2 id="modal-title" class="text-2xl font-black font-title leading-tight pr-8"></h2>
+        <p id="modal-subject" class="text-xs text-indigo-100 mt-2 flex items-center gap-1.5"></p>
+      </div>
+
+      <!-- Conteúdo do Modal -->
+      <div class="p-6 flex-grow overflow-y-auto space-y-6 max-h-[70vh] custom-scrollbar text-slate-700 dark:text-zinc-200">
+        
+        <!-- Bloco do Status de Conclusão -->
+        <div class="flex items-center justify-between bg-slate-50 dark:bg-zinc-800/40 p-3.5 rounded-2xl border border-slate-150 dark:border-zinc-800/40">
+          <div>
+            <label class="text-xs font-bold text-slate-500 dark:text-zinc-400 block mb-0.5">Estado do Estudo</label>
+            <span id="modal-status-badge" class="text-[11px] font-bold">Pendente</span>
+          </div>
+          <button id="modal-toggle-status-btn" onclick="toggleModalDayComplete()" class="px-4 py-2 text-xs font-bold rounded-xl shadow-sm transition-all focus:ring-2 focus:ring-offset-2"></button>
+        </div>
+
+        <!-- Cronômetro de Dedicação Líquida (Exclusivo!) -->
+        <div class="bg-gradient-to-br from-indigo-50 to-indigo-100/50 dark:from-indigo-950/20 dark:to-zinc-800/20 border border-indigo-200/50 dark:border-indigo-900/40 p-4 rounded-2xl flex flex-col items-center justify-center text-center relative overflow-hidden">
+          <span class="text-[10px] uppercase tracking-wider font-bold text-indigo-500 dark:text-indigo-400 mb-1">⏱️ Cronômetro de Estudo Líquido</span>
+          
+          <div id="modal-timer-digits" class="text-3xl font-mono font-bold text-slate-800 dark:text-zinc-100 my-1">
+            00:00:00
+          </div>
+          
+          <div class="flex gap-2 mt-2">
+            <button id="timer-play-btn" onclick="toggleTimer()" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all flex items-center gap-1">
+              <span id="timer-play-icon">▶</span> <span id="timer-play-text">Iniciar</span>
+            </button>
+            <button onclick="resetTimer()" class="px-3 py-1.5 bg-slate-200 dark:bg-zinc-800 hover:bg-slate-300 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 rounded-lg text-xs font-bold transition-all">
+              Zerar
+            </button>
+          </div>
+          <p id="total-time-recorded" class="text-[10px] text-slate-400 dark:text-zinc-500 mt-2">Duração total gravada: 0m</p>
+        </div>
+
+        <!-- Avaliação de Nível de Dificuldade -->
+        <div>
+          <label class="text-xs font-bold text-slate-500 dark:text-zinc-400 block mb-2">💡 Nível de Absorção / Dificuldade</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="setModalDifficulty('easy')" id="diff-easy" class="py-2.5 rounded-xl text-xs font-bold border transition-all hover:bg-emerald-50 dark:hover:bg-emerald-950/30">
+              🟢 Fácil
+            </button>
+            <button onclick="setModalDifficulty('medium')" id="diff-medium" class="py-2.5 rounded-xl text-xs font-bold border transition-all hover:bg-amber-50 dark:hover:bg-amber-950/30">
+              🟡 Médio
+            </button>
+            <button onclick="setModalDifficulty('hard')" id="diff-hard" class="py-2.5 rounded-xl text-xs font-bold border transition-all hover:bg-rose-50 dark:hover:bg-rose-950/30">
+              🔴 Difícil
+            </button>
+          </div>
+        </div>
+
+        <!-- Bloco de Notas / Resumo -->
+        <div>
+          <label for="modal-notes" class="text-xs font-bold text-slate-500 dark:text-zinc-400 flex justify-between items-center mb-1">
+            <span>📝 Anotações & Questões a Revisar</span>
+            <span class="text-[10px] text-slate-400 font-normal">Salva automaticamente</span>
+          </label>
+          <textarea id="modal-notes" oninput="saveModalNotes(this.value)" rows="4" placeholder="Adicione fórmulas, pontos fracos de pegadinhas, erros frequentes nos exercícios..." class="w-full bg-slate-50 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-2xl py-3 px-4 text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-slate-700 dark:text-zinc-300 resize-none custom-scrollbar"></textarea>
+        </div>
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="bg-slate-50 dark:bg-zinc-900/40 px-6 py-4 border-t border-slate-100 dark:border-zinc-800/80 flex justify-end">
+        <button onclick="closeModal()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-bold rounded-xl transition-all">
+          Fechar Janela
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Custom Alert Overlay -->
+  <div id="custom-alert" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 p-4">
+    <div class="bg-white dark:bg-zinc-900 rounded-3xl w-full max-w-sm overflow-hidden border border-slate-100 dark:border-zinc-800 shadow-2xl p-6 flex flex-col transform scale-95 transition-all duration-300 text-center">
+      <span class="text-3xl" id="alert-emoji">⚠️</span>
+      <h3 id="alert-title" class="text-lg font-bold font-title text-slate-800 dark:text-zinc-100 mt-3"></h3>
+      <p id="alert-msg" class="text-xs text-slate-500 dark:text-zinc-400 mt-2 mb-6"></p>
+      <div class="flex gap-2 justify-center">
+        <button id="alert-cancel-btn" onclick="closeAlert(false)" class="px-4 py-2 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-200 text-xs font-bold rounded-xl transition-all hidden">Cancelar</button>
+        <button id="alert-confirm-btn" onclick="closeAlert(true)" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lógica de Negócios e Dados Integrados -->
+  <script>
+    // --- MAPA DE DISCIPLINAS E ESTILOS VISUAIS ---
+    const SUBJECTS_META = {
+      'Matemática': {
+        icon: '📐',
+        themeClass: {
+          bg: 'bg-blue-50 dark:bg-blue-950/30',
+          border: 'border-blue-150 dark:border-blue-900/40',
+          text: 'text-blue-700 dark:text-blue-300',
+          pill: 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-200/40 dark:border-blue-900/30 hover:bg-blue-500/20',
+          accent: 'from-blue-600 to-blue-800'
+        }
+      },
+      'Linguagens': {
+        icon: '📝',
+        themeClass: {
+          bg: 'bg-amber-50 dark:bg-amber-950/20',
+          border: 'border-amber-150 dark:border-amber-900/40',
+          text: 'text-amber-700 dark:text-amber-300',
+          pill: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-200/40 dark:border-amber-900/30 hover:bg-amber-500/20',
+          accent: 'from-amber-500 to-amber-700'
+        }
+      },
+      'História': {
+        icon: '📜',
+        themeClass: {
+          bg: 'bg-rose-50 dark:bg-rose-950/20',
+          border: 'border-rose-150 dark:border-rose-900/40',
+          text: 'text-rose-700 dark:text-rose-300',
+          pill: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-200/40 dark:border-rose-900/30 hover:bg-rose-500/20',
+          accent: 'from-rose-600 to-rose-800'
+        }
+      },
+      'Geografia': {
+        icon: '🌍',
+        themeClass: {
+          bg: 'bg-emerald-50 dark:bg-emerald-950/20',
+          border: 'border-emerald-150 dark:border-emerald-900/40',
+          text: 'text-emerald-700 dark:text-emerald-300',
+          pill: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200/40 dark:border-emerald-900/30 hover:bg-emerald-500/20',
+          accent: 'from-emerald-600 to-emerald-800'
+        }
+      },
+      'Filosofia': {
+        icon: '🏛️',
+        themeClass: {
+          bg: 'bg-violet-50 dark:bg-violet-950/20',
+          border: 'border-violet-150 dark:border-violet-900/40',
+          text: 'text-violet-700 dark:text-violet-300',
+          pill: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-200/40 dark:border-violet-900/30 hover:bg-violet-500/20',
+          accent: 'from-violet-600 to-violet-800'
+        }
+      },
+      'Sociologia': {
+        icon: '👥',
+        themeClass: {
+          bg: 'bg-indigo-50 dark:bg-indigo-950/20',
+          border: 'border-indigo-150 dark:border-indigo-900/40',
+          text: 'text-indigo-700 dark:text-indigo-300',
+          pill: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-200/40 dark:border-indigo-900/30 hover:bg-indigo-500/20',
+          accent: 'from-indigo-600 to-indigo-800'
+        }
+      },
+      'Artes': {
+        icon: '🎨',
+        themeClass: {
+          bg: 'bg-pink-50 dark:bg-pink-950/20',
+          border: 'border-pink-150 dark:border-pink-900/40',
+          text: 'text-pink-700 dark:text-pink-300',
+          pill: 'bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-200/40 dark:border-pink-900/30 hover:bg-pink-500/20',
+          accent: 'from-pink-600 to-pink-800'
+        }
+      },
+      'Ed. Física': {
+        icon: '⚽',
+        themeClass: {
+          bg: 'bg-lime-50 dark:bg-lime-950/20',
+          border: 'border-lime-150 dark:border-lime-900/40',
+          text: 'text-lime-700 dark:text-lime-300',
+          pill: 'bg-lime-500/10 text-lime-700 dark:text-lime-300 border-lime-200/40 dark:border-lime-900/30 hover:bg-lime-500/20',
+          accent: 'from-lime-600 to-lime-800'
+        }
+      },
+      'Língua Estrangeira': {
+        icon: '🇬🇧',
+        themeClass: {
+          bg: 'bg-sky-50 dark:bg-sky-950/20',
+          border: 'border-sky-150 dark:border-sky-900/40',
+          text: 'text-sky-700 dark:text-sky-300',
+          pill: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-200/40 dark:border-sky-900/30 hover:bg-sky-500/20',
+          accent: 'from-sky-600 to-sky-800'
+        }
+      },
+      'Revisão Geral': {
+        icon: '🔄',
+        themeClass: {
+          bg: 'bg-slate-100 dark:bg-zinc-800/60',
+          border: 'border-slate-200 dark:border-zinc-700/60',
+          text: 'text-slate-700 dark:text-zinc-300',
+          pill: 'bg-slate-500/10 text-slate-700 dark:text-zinc-300 border-slate-200/40 dark:border-zinc-700/30 hover:bg-slate-500/20',
+          accent: 'from-slate-600 to-slate-800'
+        }
+      },
+      'Reta Final': {
+        icon: '🎯',
+        themeClass: {
+          bg: 'bg-purple-50 dark:bg-purple-950/30',
+          border: 'border-purple-150 dark:border-purple-900/40',
+          text: 'text-purple-700 dark:text-purple-300',
+          pill: 'bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-200/40 dark:border-purple-900/30 hover:bg-purple-500/20',
+          accent: 'from-purple-600 to-purple-800'
+        }
+      }
+    };
+
+    // --- CARGA DOS DADOS DOS DIAS ---
+    const studyDaysRaw = {
+      'julho': [
+        // Grid do mês de julho (Inicia na Quarta-feira, Dia 01)
+        { date: '2026-07-01', dayNum: 1, weekday: 'Quarta', subject: 'Matemática', icon: '📐', topic: 'Razão, Proporção, Regra de 3 e Escala' },
+        { date: '2026-07-02', dayNum: 2, weekday: 'Quinta', subject: 'Linguagens', icon: '📝', topic: 'Gêneros Textuais' },
+        { date: '2026-07-03', dayNum: 3, weekday: 'Sexta', subject: 'História', icon: '📜', topic: 'Brasil Colônia' },
+        // Fim de Semana (Representação vazia ou de descanso facultativo nas células, mas geramos os úteis conforme prompt)
+        { date: '2026-07-06', dayNum: 6, weekday: 'Segunda', subject: 'Matemática', icon: '📐', topic: 'Porcentagem' },
+        { date: '2026-07-07', dayNum: 7, weekday: 'Terça', subject: 'Linguagens', icon: '📝', topic: 'Variação Linguística' },
+        { date: '2026-07-08', dayNum: 8, weekday: 'Quarta', subject: 'História', icon: '📜', topic: 'Escravidão' },
+        { date: '2026-07-09', dayNum: 9, weekday: 'Quinta', subject: 'Matemática', icon: '📐', topic: 'Análise de Gráficos e Tabelas' },
+        { date: '2026-07-10', dayNum: 10, weekday: 'Sexta', subject: 'Linguagens', icon: '📝', topic: 'Interpretação de Textos' },
+        
+        { date: '2026-07-13', dayNum: 13, weekday: 'Segunda', subject: 'História', icon: '📜', topic: 'Primeira República' },
+        { date: '2026-07-14', dayNum: 14, weekday: 'Terça', subject: 'Matemática', icon: '📐', topic: 'Estatística' },
+        { date: '2026-07-15', dayNum: 15, weekday: 'Quarta', subject: 'Linguagens', icon: '📝', topic: 'Recursos Linguísticos / Sentido' },
+        { date: '2026-07-16', dayNum: 16, weekday: 'Quinta', subject: 'História', icon: '📜', topic: 'Nova República' },
+        { date: '2026-07-17', dayNum: 17, weekday: 'Sexta', subject: 'Matemática', icon: '📐', topic: 'Probabilidade' },
+        
+        { date: '2026-07-20', dayNum: 20, weekday: 'Segunda', subject: 'Linguagens', icon: '📝', topic: 'Linguagem Verbal e Não Verbal' },
+        { date: '2026-07-21', dayNum: 21, weekday: 'Terça', subject: 'História', icon: '📜', topic: 'Era Vargas' },
+        { date: '2026-07-22', dayNum: 22, weekday: 'Quarta', subject: 'Matemática', icon: '📐', topic: 'Análise Combinatória' },
+        { date: '2026-07-23', dayNum: 23, weekday: 'Quinta', subject: 'Linguagens', icon: '📝', topic: 'Funções da Linguagem' },
+        { date: '2026-07-24', dayNum: 24, weekday: 'Sexta', subject: 'História', icon: '📜', topic: 'Ditadura Militar' },
+        
+        { date: '2026-07-27', dayNum: 27, weekday: 'Segunda', subject: 'Matemática', icon: '📐', topic: 'Função do 1° Grau' },
+        { date: '2026-07-28', dayNum: 28, weekday: 'Terça', subject: 'Linguagens', icon: '📝', topic: 'Figuras de Linguagem' },
+        { date: '2026-07-29', dayNum: 29, weekday: 'Quarta', subject: 'História', icon: '📜', topic: 'Revolução Industrial' },
+        { date: '2026-07-30', dayNum: 30, weekday: 'Quinta', subject: 'Matemática', icon: '📐', topic: 'Função do 2° Grau' },
+        { date: '2026-07-31', dayNum: 31, weekday: 'Sexta', subject: 'Linguagens', icon: '📝', topic: 'Interpretação de Textos Literários' }
+      ],
+      'agosto': [
+        // Agosto (Inicia dia 03, Segunda-feira)
+        { date: '2026-08-03', dayNum: 3, weekday: 'Segunda', subject: 'História', icon: '📜', topic: 'Brasil Império' },
+        { date: '2026-08-04', dayNum: 4, weekday: 'Terça', subject: 'Matemática', icon: '📐', topic: 'Geometria Plana' },
+        { date: '2026-08-05', dayNum: 5, weekday: 'Quarta', subject: 'Linguagens', icon: '📝', topic: 'Barroco' },
+        { date: '2026-08-06', dayNum: 6, weekday: 'Quinta', subject: 'História', icon: '📜', topic: 'Idade Média' },
+        { date: '2026-08-07', dayNum: 7, weekday: 'Sexta', subject: 'Matemática', icon: '📐', topic: 'Geometria Espacial' },
+        
+        { date: '2026-08-10', dayNum: 10, weekday: 'Segunda', subject: 'Linguagens', icon: '📝', topic: 'Realismo / Naturalismo' },
+        { date: '2026-08-11', dayNum: 11, weekday: 'Terça', subject: 'História', icon: '📜', topic: 'Antiguidade Clássica' },
+        { date: '2026-08-12', dayNum: 12, weekday: 'Quarta', subject: 'Matemática', icon: '📐', topic: 'Trigonometria Tr. Retângulo' },
+        { date: '2026-08-13', dayNum: 13, weekday: 'Quinta', subject: 'Linguagens', icon: '📝', topic: 'Pré-Modernismo' },
+        { date: '2026-08-14', dayNum: 14, weekday: 'Sexta', subject: 'História', icon: '📜', topic: 'Antiguidade Oriental' },
+        
+        { date: '2026-08-17', dayNum: 17, weekday: 'Segunda', subject: 'Matemática', icon: '📐', topic: 'Progressões (PA e PG)' },
+        { date: '2026-08-18', dayNum: 18, weekday: 'Terça', subject: 'Linguagens', icon: '📝', topic: 'Modernismo' },
+        { date: '2026-08-19', dayNum: 19, weekday: 'Quarta', subject: 'História', icon: '📜', topic: 'Idade Moderna' },
+        { date: '2026-08-20', dayNum: 20, weekday: 'Quinta', subject: 'Linguagens', icon: '📝', topic: 'Romantismo' },
+        { date: '2026-08-21', dayNum: 21, weekday: 'Sexta', subject: 'História', icon: '📜', topic: 'Revolução Burguesa' },
+        
+        { date: '2026-08-24', dayNum: 24, weekday: 'Segunda', subject: 'Linguagens', icon: '📝', topic: 'Poesia Concreta' },
+        { date: '2026-08-25', dayNum: 25, weekday: 'Terça', subject: 'História', icon: '📜', topic: 'Período Entreguerras' },
+        { date: '2026-08-26', dayNum: 26, weekday: 'Quarta', subject: 'Linguagens', icon: '📝', topic: 'Autores Contemporâneos' },
+        { date: '2026-08-27', dayNum: 27, weekday: 'Quinta', subject: 'Geografia', icon: '🌍', topic: 'Espaço Rural' },
+        { date: '2026-08-28', dayNum: 28, weekday: 'Sexta', subject: 'Língua Estrangeira', icon: '🇬🇧', topic: 'Língua Estrangeira: Textos' },
+        
+        { date: '2026-08-31', dayNum: 31, weekday: 'Segunda', subject: 'Geografia', icon: '🌍', topic: 'Globalização' }
+      ],
+      'setembro': [
+        // Setembro (Inicia na Terça, Dia 01)
+        { date: '2026-09-01', dayNum: 1, weekday: 'Terça', subject: 'Língua Estrangeira', icon: '🇬🇧', topic: 'Língua Estrangeira: Vocabulário' },
+        { date: '2026-09-02', dayNum: 2, weekday: 'Quarta', subject: 'Geografia', icon: '🌍', topic: 'Contrastes Sociais' },
+        { date: '2026-09-03', dayNum: 3, weekday: 'Quinta', subject: 'Ed. Física', icon: '⚽', topic: 'Ed. Física: Esportes' },
+        { date: '2026-09-04', dayNum: 4, weekday: 'Sexta', subject: 'Geografia', icon: '🌍', topic: 'Impactos no Meio Ambiente' },
+        
+        { date: '2026-09-07', dayNum: 7, weekday: 'Segunda', subject: 'Ed. Física', icon: '🥋', topic: 'Ed. Física: Artes Marciais' },
+        { date: '2026-09-08', dayNum: 8, weekday: 'Terça', subject: 'Geografia', icon: '🌍', topic: 'Geopolítica Mundial' },
+        { date: '2026-09-09', dayNum: 9, weekday: 'Quarta', subject: 'Artes', icon: '🎨', topic: 'Artes Modernas' },
+        { date: '2026-09-10', dayNum: 10, weekday: 'Quinta', subject: 'Geografia', icon: '🌍', topic: 'Geomorfologia' },
+        { date: '2026-09-11', dayNum: 11, weekday: 'Sexta', subject: 'Artes', icon: '🎨', topic: 'Vanguardas Europeias' },
+        
+        { date: '2026-09-14', dayNum: 14, weekday: 'Segunda', subject: 'Geografia', icon: '🌍', topic: 'Demografia' },
+        { date: '2026-09-15', dayNum: 15, weekday: 'Terça', subject: 'Artes', icon: '🎨', topic: 'Arte Contemporânea' },
+        { date: '2026-09-16', dayNum: 16, weekday: 'Quarta', subject: 'Geografia', icon: '🌍', topic: 'Migrações' },
+        { date: '2026-09-17', dayNum: 17, weekday: 'Quinta', subject: 'Sociologia', icon: '👥', topic: 'Movimentos Sociais' },
+        { date: '2026-09-18', dayNum: 18, weekday: 'Sexta', subject: 'Filosofia', icon: '🏛️', topic: 'Iluminismo' },
+        
+        { date: '2026-09-21', dayNum: 21, weekday: 'Segunda', subject: 'Filosofia', icon: '🏛️', topic: 'Existencialismo' },
+        { date: '2026-09-22', dayNum: 22, weekday: 'Terça', subject: 'Filosofia', icon: '🏛️', topic: 'Contratualismo' },
+        { date: '2026-09-23', dayNum: 23, weekday: 'Quarta', subject: 'Filosofia', icon: '🏛️', topic: 'Fé x Razão (Sto. Agostinho / Tomás Aquino)' },
+        { date: '2026-09-24', dayNum: 24, weekday: 'Quinta', subject: 'Filosofia', icon: '🏛️', topic: 'Política, Ética e Moral (Grécia)' },
+        { date: '2026-09-25', dayNum: 25, weekday: 'Sexta', subject: 'Sociologia', icon: '👥', topic: 'Relações de Trabalho' },
+        
+        { date: '2026-09-28', dayNum: 28, weekday: 'Segunda', subject: 'Filosofia', icon: '🏛️', topic: 'Empirismo e Racionalismo' },
+        { date: '2026-09-29', dayNum: 29, weekday: 'Terça', subject: 'Sociologia', icon: '👥', topic: 'Sociologia Clássica' },
+        { date: '2026-09-30', dayNum: 30, weekday: 'Quarta', subject: 'Revisão Geral', icon: '🔄', topic: 'Início das Revisões Finais' }
+      ]
+    };
+
+    // --- GERADOR DINÂMICO PARA OUTUBRO E NOVEMBRO (RETA FINAL DE 33 DIAS) ---
+    // A Reta Final começa em 01/10/2026 (Quinta-feira) e dura exatamente 33 dias úteis.
+    // Loop de dias úteis com o padrão estrito de matérias
+    function generateRetaFinal() {
+      const data = [];
+      const startDate = new Date(2026, 9, 1); // 1 de Outubro de 2026
+      let businessDaysCount = 0;
+      let currentDate = new Date(startDate);
+
+      while (businessDaysCount < 33) {
+        const dayOfWeek = currentDate.getDay(); // 0: Dom, 1: Seg, ..., 6: Sab
+        
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) { // Dias de Semana (Segunda a Sexta)
+          businessDaysCount++;
+          
+          let subject = '';
+          let icon = '';
+          let topic = '';
+          let weekdayName = '';
+
+          switch (dayOfWeek) {
+            case 1: // Segunda
+              weekdayName = 'Segunda';
+              subject = 'Reta Final';
+              icon = '📐';
+              topic = 'Simulado de Matemática (45 questões) + Análise de erros';
+              break;
+            case 2: // Terça
+              weekdayName = 'Reta Final';
+              subject = 'Reta Final';
+              icon = '📝';
+              topic = 'Simulado de Linguagens (45 questões) + Análise de erros';
+              break;
+            case 3: // Quarta
+              weekdayName = 'Quarta';
+              subject = 'Reta Final';
+              icon = '👥';
+              topic = 'Simulado de Ciências Humanas (45 questões) + Análise de erros';
+              break;
+            case 4: // Quinta
+              weekdayName = 'Quinta';
+              subject = 'Reta Final';
+              icon = '✍️';
+              topic = 'Produção e estruturação de 1 Redação completa modelo ENEM';
+              break;
+            case 5: // Sexta
+              weekdayName = 'Sexta';
+              subject = 'Reta Final';
+              icon = '🔄';
+              topic = 'Revisão ativa (fichas, mapas mentais ou refazer erros da semana)';
+              break;
+          }
+
+          const year = currentDate.getFullYear();
+          const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
+          const dayStr = String(currentDate.getDate()).padStart(2, '0');
+          
+          data.push({
+            date: `${year}-${monthStr}-${dayStr}`,
+            dayNum: currentDate.getDate(),
+            weekday: weekdayName,
+            subject: 'Reta Final',
+            icon: icon,
+            topic: `[Reta Final - Dia Útil #${businessDaysCount}] ${topic}`,
+            isRetaFinal: true,
+            origDateObj: new Date(currentDate)
+          });
+        }
+        
+        // Próximo dia
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      return data;
+    }
+
+    studyDaysRaw['reta-final'] = generateRetaFinal();
+
+    // --- ESTADO GLOBAL DA APLICATIVO ---
+    let appState = {
+      days: [], // Estrutura processada com estados persistidos/interativos
+      activeTab: 'julho', // julho, agosto, setembro, reta-final
+      activeCategory: 'all', // all ou disciplinas específicas
+      viewMode: 'grid', // grid ou list
+      searchQuery: '',
+      currentTheme: 'light',
+      // Cronômetro Ativo
+      activeTimerDayId: null,
+      activeTimerSeconds: 0,
+      timerInterval: null
+    };
+
+    // Inicialização do Estado (carrega o esqueleto dos dados e mescla com as customizações em memória se existirem)
+    function initAppState() {
+      // Cria a estrutura padrão de dados
+      const allDays = [];
+      Object.keys(studyDaysRaw).forEach(monthKey => {
+        studyDaysRaw[monthKey].forEach(day => {
+          allDays.push({
+            id: day.date,
+            month: monthKey,
+            dayNum: day.dayNum,
+            weekday: day.weekday,
+            subject: day.subject,
+            icon: day.icon,
+            topic: day.topic,
+            completed: false,
+            notes: '',
+            difficulty: '', // 'easy', 'medium', 'hard'
+            timeSpent: 0 // em segundos
+          });
+        });
+      });
+
+      // Tentativa de carregar cache temporário da sessão (se houver recuperação no estado atual)
+      const cached = sessionStorage.getItem('study_planner_state');
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          // Mescla as variáveis interativas nos dados padrão
+          allDays.forEach(d => {
+            const cachedDay = parsed.find(cd => cd.id === d.id);
+            if (cachedDay) {
+              d.completed = cachedDay.completed || false;
+              d.notes = cachedDay.notes || '';
+              d.difficulty = cachedDay.difficulty || '';
+              d.timeSpent = cachedDay.timeSpent || 0;
+            }
+          });
+        } catch(e) {
+          console.warn("Falha ao recuperar sessão temporária, usando padrão.");
+        }
+      }
+
+      appState.days = allDays;
+    }
+
+    // Guardar estado de forma não impeditiva no sessionStorage para evitar perdas ao recarregar a página acidentalmente
+    function saveStateToSession() {
+      sessionStorage.setItem('study_planner_state', JSON.stringify(appState.days));
+    }
+
+    // --- CONTROLES DE INTERFACE ---
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      
+      // Atualizar botões de aba
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-btn text-slate-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400";
+      });
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all tab-btn bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 shadow-sm border border-slate-200/50 dark:border-zinc-700/30";
+      }
+
+      // Se mudar de aba, o calendário de outubro/novembro tem estrutura diferenciada
+      if (tabId === 'reta-final') {
+        document.getElementById('view-grid-btn').classList.add('opacity-50', 'pointer-events-none');
+        switchView('list'); // Força modo lista para reta final pois a timeline é linear (33 dias corridos sem calendário clássico de 5 dias)
+      } else {
+        document.getElementById('view-grid-btn').classList.remove('opacity-50', 'pointer-events-none');
+        // Mantém a última visualização do usuário
+      }
+
+      render();
+    }
+
+    function switchView(mode) {
+      if (appState.activeTab === 'reta-final' && mode === 'grid') return; // Impedir grade na reta final
+      
+      appState.viewMode = mode;
+
+      const gridBtn = document.getElementById('view-grid-btn');
+      const listBtn = document.getElementById('view-list-btn');
+
+      if (mode === 'grid') {
+        gridBtn.className = "p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-800 shadow-sm";
+        listBtn.className = "p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300";
+        document.getElementById('calendar-grid-view').classList.remove('hidden');
+        document.getElementById('list-view').classList.add('hidden');
+      } else {
+        listBtn.className = "p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-800 shadow-sm";
+        gridBtn.className = "p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-zinc-300";
+        document.getElementById('calendar-grid-view').classList.add('hidden');
+        document.getElementById('list-view').classList.remove('hidden');
+      }
+      render();
+    }
+
+    function selectCategory(category) {
+      appState.activeCategory = category;
+      
+      // Update Pills UI
+      document.querySelectorAll('[id^="cat-"]').forEach(btn => {
+        btn.className = "px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-all";
+      });
+
+      const activeBtn = document.getElementById(`cat-${category.replace(/\s+/g, '-')}`);
+      if (activeBtn) {
+        activeBtn.className = "px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition-all bg-indigo-600 border-indigo-600 text-white shadow-sm";
+      }
+
+      render();
+    }
+
+    function handleSearch() {
+      appState.searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+      render();
+    }
+
+    function clearAllFilters() {
+      document.getElementById('search-input').value = '';
+      appState.searchQuery = '';
+      selectCategory('all');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) {
+        html.classList.remove('dark');
+        appState.currentTheme = 'light';
+      } else {
+        html.classList.add('dark');
+        appState.currentTheme = 'dark';
+      }
+    }
+
+    // --- ALERTA CUSTOMIZADO ---
+    let alertPromiseResolve = null;
+    function showAlert(title, msg, isConfirm = false, emoji = '⚠️') {
+      document.getElementById('alert-emoji').innerText = emoji;
+      document.getElementById('alert-title').innerText = title;
+      document.getElementById('alert-msg').innerText = msg;
+
+      const cancelBtn = document.getElementById('alert-cancel-btn');
+      if (isConfirm) {
+        cancelBtn.classList.remove('hidden');
+      } else {
+        cancelBtn.classList.add('hidden');
+      }
+
+      const alertContainer = document.getElementById('custom-alert');
+      alertContainer.classList.remove('opacity-0', 'pointer-events-none');
+      alertContainer.firstElementChild.classList.remove('scale-95');
+
+      return new Promise((resolve) => {
+        alertPromiseResolve = resolve;
+      });
+    }
+
+    function closeAlert(approved) {
+      const alertContainer = document.getElementById('custom-alert');
+      alertContainer.classList.add('opacity-0', 'pointer-events-none');
+      alertContainer.firstElementChild.classList.add('scale-95');
+      if (alertPromiseResolve) {
+        alertPromiseResolve(approved);
+        alertPromiseResolve = null;
+      }
+    }
+
+    async function confirmReset() {
+      const confirm = await showAlert(
+        "Resetar Progresso?", 
+        "Isso apagará permanentemente todos os seus dados concluídos, anotações e tempos de estudo salvos localmente.", 
+        true,
+        "🗑️"
+      );
+      if (confirm) {
+        sessionStorage.removeItem('study_planner_state');
+        initAppState();
+        render();
+        showAlert("Resetado com Sucesso!", "Sua rotina de estudos retornou ao estado original.", false, "✨");
+      }
+    }
+
+    // --- EXPORTAÇÃO E IMPORTAÇÃO DE BACKUP (JSON) ---
+    function exportProgress() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState.days));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `rotina-estudos-backup-2026.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    }
+
+    function importProgress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].id) {
+            // Unir dados importados
+            appState.days.forEach(d => {
+              const matched = parsed.find(pd => pd.id === d.id);
+              if (matched) {
+                d.completed = matched.completed || false;
+                d.notes = matched.notes || '';
+                d.difficulty = matched.difficulty || '';
+                d.timeSpent = matched.timeSpent || 0;
+              }
+            });
+            saveStateToSession();
+            render();
+            await showAlert("Importado com Sucesso!", "Seu progresso anterior foi restaurado com sucesso para este dispositivo.", false, "🎉");
+          } else {
+            throw new Error("Arquivo de dados inválido.");
+          }
+        } catch(err) {
+          showAlert("Falha na Importação", "Certifique-se de que escolheu um arquivo .json gerado anteriormente por este calendário.", false, "❌");
+        }
+      };
+      reader.readAsText(file);
+      // Resetar o input para disparar novament se necessário
+      event.target.value = '';
+    }
+
+    // --- CONFETES DE CELEBRAÇÃO (PULSOS NO CANVAS) ---
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiList = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerConfetti() {
+      const colors = ['#6366f1', '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6'];
+      for (let i = 0; i < 120; i++) {
+        confettiList.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 1.3,
+          vx: (Math.random() - 0.5) * 15,
+          vy: -Math.random() * 20 - 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: Math.random() * 8 + 5,
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiList.forEach((c, idx) => {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.vy += 0.5; // Gravidade
+        c.vx *= 0.98; // Atrito do ar
+        c.rotation += c.rotationSpeed;
+        c.opacity -= 0.015;
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate((c.rotation * Math.PI) / 180);
+        ctx.fillStyle = c.color;
+        ctx.globalAlpha = c.opacity;
+        ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size);
+        ctx.restore();
+
+        if (c.opacity <= 0 || c.y > canvas.height) {
+          confettiList.splice(idx, 1);
+        }
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+    requestAnimationFrame(animateConfetti);
+
+    // --- GERENCIADOR DO CRONÔMETRO DE ESTUDO ---
+    function toggleTimer() {
+      const playBtn = document.getElementById('timer-play-btn');
+      const playIcon = document.getElementById('timer-play-icon');
+      const playText = document.getElementById('timer-play-text');
+
+      if (appState.timerInterval) {
+        // Pausar
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+        playIcon.innerText = "▶";
+        playText.innerText = "Continuar";
+        playBtn.className = "px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all flex items-center gap-1";
+        
+        // Gravar tempo atual acumulado no objeto correspondente
+        const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+        if (day) {
+          day.timeSpent += appState.activeTimerSeconds;
+          appState.activeTimerSeconds = 0;
+          saveStateToSession();
+          updateModalTimerDisplay(day);
+          updateGlobalStats();
+        }
+      } else {
+        // Iniciar
+        appState.activeTimerSeconds = 0;
+        playIcon.innerText = "⏸";
+        playText.innerText = "Pausar";
+        playBtn.className = "px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all flex items-center gap-1";
+        
+        appState.timerInterval = setInterval(() => {
+          appState.activeTimerSeconds++;
+          const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+          const totalDispSeconds = (day ? day.timeSpent : 0) + appState.activeTimerSeconds;
+          document.getElementById('modal-timer-digits').innerText = formatSecondsToHMS(totalDispSeconds);
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+      }
+      appState.activeTimerSeconds = 0;
+      
+      const playBtn = document.getElementById('timer-play-btn');
+      document.getElementById('timer-play-icon').innerText = "▶";
+      document.getElementById('timer-play-text').innerText = "Iniciar";
+      playBtn.className = "px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all flex items-center gap-1";
+
+      const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+      if (day) {
+        day.timeSpent = 0;
+        saveStateToSession();
+        updateModalTimerDisplay(day);
+        updateGlobalStats();
+      }
+    }
+
+    function formatSecondsToHMS(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateModalTimerDisplay(day) {
+      document.getElementById('modal-timer-digits').innerText = formatSecondsToHMS(day.timeSpent);
+      document.getElementById('total-time-recorded').innerText = `Duração total gravada: ${Math.round(day.timeSpent / 60)} min`;
+    }
+
+    // --- CONTROLES DO MODAL DO DIA ---
+
+    function openDayModal(dayId) {
+      const day = appState.days.find(d => d.id === dayId);
+      if (!day) return;
+
+      appState.activeTimerDayId = dayId;
+      appState.activeTimerSeconds = 0;
+
+      // Parar qualquer cronômetro aberto anteriormente
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+      }
+
+      // Detalhes Textuais
+      const isReta = day.month === 'reta-final';
+      const meta = SUBJECTS_META[day.subject] || SUBJECTS_META[isReta ? 'Reta Final' : 'Revisão Geral'];
+      
+      const modalHeader = document.getElementById('modal-accent-header');
+      modalHeader.className = `p-6 text-white relative bg-gradient-to-r ${meta.themeClass.accent}`;
+
+      // Formatar Data Elegante
+      const dateParts = day.id.split('-');
+      const formattedDate = `${day.weekday}, ${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+      
+      document.getElementById('modal-date').innerText = formattedDate;
+      document.getElementById('modal-title').innerText = day.topic;
+      document.getElementById('modal-subject').innerText = `${meta.icon} Disciplina: ${day.subject}`;
+      
+      // Notas e Dificuldade
+      document.getElementById('modal-notes').value = day.notes || '';
+      setDifficultyUI(day.difficulty);
+      
+      // Cronômetro
+      updateModalTimerDisplay(day);
+      document.getElementById('timer-play-icon').innerText = "▶";
+      document.getElementById('timer-play-text').innerText = "Iniciar";
+      document.getElementById('timer-play-btn').className = "px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold shadow-sm transition-all flex items-center gap-1";
+
+      // Status Conclusão
+      updateModalStatusUI(day);
+
+      // Mostrar Modal
+      const modal = document.getElementById('day-modal');
+      modal.classList.remove('opacity-0', 'pointer-events-none');
+      modal.firstElementChild.classList.remove('scale-95');
+    }
+
+    function closeModal() {
+      // Se houver cronômetro rodando, grava o tempo corrido antes de fechar
+      if (appState.timerInterval) {
+        clearInterval(appState.timerInterval);
+        appState.timerInterval = null;
+        const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+        if (day) {
+          day.timeSpent += appState.activeTimerSeconds;
+        }
+      }
+      appState.activeTimerDayId = null;
+      appState.activeTimerSeconds = 0;
+
+      const modal = document.getElementById('day-modal');
+      modal.classList.add('opacity-0', 'pointer-events-none');
+      modal.firstElementChild.classList.add('scale-95');
+
+      saveStateToSession();
+      render();
+    }
+
+    function updateModalStatusUI(day) {
+      const statusBadge = document.getElementById('modal-status-badge');
+      const toggleBtn = document.getElementById('modal-toggle-status-btn');
+
+      if (day.completed) {
+        statusBadge.innerText = "🟢 Estudo Concluído";
+        statusBadge.className = "text-[11px] font-bold text-emerald-600 dark:text-emerald-400";
+        toggleBtn.innerText = "Marcar como Pendente";
+        toggleBtn.className = "px-4 py-2 text-xs font-bold rounded-xl shadow-sm transition-all bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200";
+      } else {
+        statusBadge.innerText = "🟡 Pendente de Leitura/Prática";
+        statusBadge.className = "text-[11px] font-bold text-amber-600 dark:text-amber-400";
+        toggleBtn.innerText = "Concluir Tarefa! ✓";
+        toggleBtn.className = "px-4 py-2 text-xs font-bold rounded-xl shadow-sm transition-all bg-emerald-600 hover:bg-emerald-700 text-white focus:ring-emerald-500";
+      }
+    }
+
+    function toggleModalDayComplete() {
+      const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+      if (!day) return;
+
+      day.completed = !day.completed;
+      if (day.completed) {
+        triggerConfetti();
+      }
+
+      updateModalStatusUI(day);
+      saveStateToSession();
+      updateGlobalStats();
+    }
+
+    function toggleDirectDayComplete(dayId, event) {
+      event.stopPropagation(); // Impede de abrir o modal quando clica direto no checkbox
+      const day = appState.days.find(d => d.id === dayId);
+      if (!day) return;
+
+      day.completed = !day.completed;
+      if (day.completed) {
+        triggerConfetti();
+      }
+      saveStateToSession();
+      render();
+    }
+
+    function setModalDifficulty(level) {
+      const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+      if (!day) return;
+
+      // Se clicar no já ativo, desmarca
+      day.difficulty = day.difficulty === level ? '' : level;
+      setDifficultyUI(day.difficulty);
+      saveStateToSession();
+    }
+
+    function setDifficultyUI(level) {
+      const easyBtn = document.getElementById('diff-easy');
+      const mediumBtn = document.getElementById('diff-medium');
+      const hardBtn = document.getElementById('diff-hard');
+
+      // Reset classes
+      easyBtn.className = "py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 transition-all hover:bg-emerald-50 dark:hover:bg-emerald-950/30";
+      mediumBtn.className = "py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 transition-all hover:bg-amber-50 dark:hover:bg-amber-950/30";
+      hardBtn.className = "py-2.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 transition-all hover:bg-rose-50 dark:hover:bg-rose-950/30";
+
+      if (level === 'easy') {
+        easyBtn.className = "py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 transition-all";
+      } else if (level === 'medium') {
+        mediumBtn.className = "py-2.5 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-500/10 text-amber-700 dark:text-amber-400 transition-all";
+      } else if (level === 'hard') {
+        hardBtn.className = "py-2.5 rounded-xl text-xs font-bold border-2 border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-400 transition-all";
+      }
+    }
+
+    function saveModalNotes(value) {
+      const day = appState.days.find(d => d.id === appState.activeTimerDayId);
+      if (day) {
+        day.notes = value;
+        // Não salva em sessão a cada caractere para não onerar performance, salva no fechamento do modal ou throttling suave
+      }
+    }
+
+
+    // --- CRIAÇÃO DOS ELEMENTOS COMPLEMENTARES DA INTERFACE ---
+
+    function buildPills() {
+      const container = document.getElementById('subject-pills-container');
+      container.innerHTML = '';
+      
+      Object.keys(SUBJECTS_META).forEach(subj => {
+        if (subj === 'Reta Final') return; // Isole do filtro clássico pois já é uma aba exclusiva
+        const meta = SUBJECTS_META[subj];
+        
+        const btn = document.createElement('button');
+        btn.id = `cat-${subj.replace(/\s+/g, '-')}`;
+        btn.className = "px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border border-slate-200 dark:border-zinc-800/80 bg-white dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 hover:bg-slate-50 dark:hover:bg-zinc-800/50 transition-all";
+        btn.innerHTML = `${meta.icon} ${subj}`;
+        btn.onclick = () => selectCategory(subj);
+        container.appendChild(btn);
+      });
+    }
+
+    function buildLegends() {
+      const wrapper = document.getElementById('legends-wrapper');
+      wrapper.innerHTML = '';
+
+      Object.keys(SUBJECTS_META).forEach(subj => {
+        const meta = SUBJECTS_META[subj];
+        const card = document.createElement('div');
+        card.className = "flex items-center gap-2 p-2 bg-slate-50 dark:bg-zinc-800/30 border border-slate-150 dark:border-zinc-800/40 rounded-xl text-[11px] font-semibold text-slate-600 dark:text-zinc-300";
+        card.innerHTML = `<span class="text-xs">${meta.icon}</span> <span>${subj}</span>`;
+        wrapper.appendChild(card);
+      });
+    }
+
+
+    // --- ATUALIZAÇÃO DO DASHBOARD E ESTADÍSTICAS ---
+
+    function updateGlobalStats() {
+      const total = appState.days.length;
+      const completed = appState.days.filter(d => d.completed).length;
+      const perc = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      // Barra e texto
+      document.getElementById('global-perc').innerText = `${perc}%`;
+      document.getElementById('global-progress-bar').style.width = `${perc}%`;
+      document.getElementById('global-status-text').innerText = `Concluídos: ${completed} de ${total} conteúdos`;
+
+      // Badge Motivacional
+      const badge = document.getElementById('motivational-badge');
+      if (perc === 0) {
+        badge.innerText = "Pronto para começar!";
+        badge.className = "font-semibold bg-slate-100 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400 px-2 py-0.5 rounded-md";
+      } else if (perc < 25) {
+        badge.innerText = "Excelente início, dê o próximo passo!";
+        badge.className = "font-semibold bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 px-2 py-0.5 rounded-md";
+      } else if (perc < 50) {
+        badge.innerText = "Ritmo incrível! Continue avançando!";
+        badge.className = "font-semibold bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400 px-2 py-0.5 rounded-md";
+      } else if (perc < 75) {
+        badge.innerText = "Mais da metade concluído. Sensacional!";
+        badge.className = "font-semibold bg-indigo-50 text-indigo-600 dark:bg-indigo-950/30 dark:text-indigo-400 px-2 py-0.5 rounded-md";
+      } else if (perc < 100) {
+        badge.innerText = "Reta Final próxima! Quase lá!";
+        badge.className = "font-semibold bg-purple-50 text-purple-600 dark:bg-purple-950/30 dark:text-purple-400 px-2 py-0.5 rounded-md";
+      } else {
+        badge.innerText = "META DE 100 DIAS CONCLUÍDA! APROVAÇÃO GARANTIDA! 🎉";
+        badge.className = "font-semibold bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400 px-2 py-0.5 rounded-md";
+      }
+
+      // Horas Estudadas
+      const totalSeconds = appState.days.reduce((acc, d) => acc + (d.timeSpent || 0), 0);
+      const h = Math.floor(totalSeconds / 3600);
+      const m = Math.floor((totalSeconds % 3600) / 60);
+      document.getElementById('total-time-lbl').innerText = `${h}h ${String(m).padStart(2, '0')}m`;
+
+      // Progresso Reta Final
+      const retaDays = appState.days.filter(d => d.month === 'reta-final');
+      const retaCompleted = retaDays.filter(d => d.completed).length;
+      document.getElementById('reta-final-count').innerText = `${retaCompleted}/${retaDays.length} concluídos`;
+    }
+
+
+    // --- ENGINE DE RENDERIZAÇÃO PRINCIPAL ---
+
+    function render() {
+      // 1. Filtragem dos Dados
+      let filteredDays = appState.days.filter(d => d.month === appState.activeTab);
+
+      // Filtro de Categoria/Disciplina
+      if (appState.activeCategory !== 'all') {
+        filteredDays = filteredDays.filter(d => d.subject === appState.activeCategory);
+      }
+
+      // Filtro de Barra de Busca
+      if (appState.searchQuery) {
+        filteredDays = filteredDays.filter(d => 
+          d.topic.toLowerCase().includes(appState.searchQuery) ||
+          d.subject.toLowerCase().includes(appState.searchQuery)
+        );
+      }
+
+      // Atualizar metadados locais de período
+      const tabMeta = {
+        'julho': { title: "📅 Cronograma Mensal - Julho 2026", desc: "Período focado na base das três disciplinas fundamentais iniciais intercaladas." },
+        'agosto': { title: "📅 Cronograma Mensal - Agosto 2026", desc: "Aprofundamento de Humanas e Exatas com inserção de novos eixos estruturais." },
+        'setembro': { title: "📅 Cronograma Mensal - Setembro 2026", desc: "Ingresso de Filosofia, Sociologia, Artes e transição para o modelo de simulado ENEM." },
+        'reta-final': { title: "⚡ Reta Final de Aço - Outubro & Novembro (33 Dias Úteis)", desc: "Estrutura fixa voltada para exames e produção prática ativa. Máximo foco de simulados e erros corrigidos!" }
+      };
+
+      const metaHeader = tabMeta[appState.activeTab];
+      document.getElementById('current-period-title').innerText = metaHeader.title;
+      document.getElementById('current-period-description').innerText = metaHeader.desc;
+
+      // Porcentagem da Aba Atual
+      const totalTab = appState.days.filter(d => d.month === appState.activeTab).length;
+      const completedTab = appState.days.filter(d => d.month === appState.activeTab && d.completed).length;
+      const tabPerc = totalTab > 0 ? Math.round((completedTab / totalTab) * 100) : 0;
+      document.getElementById('tab-complete-percentage').innerText = `${tabPerc}% concluído`;
+
+      // 2. Controlar Empty State
+      const emptyState = document.getElementById('empty-state');
+      if (filteredDays.length === 0) {
+        emptyState.classList.remove('hidden');
+        emptyState.classList.add('flex');
+        document.getElementById('calendar-grid-view').classList.add('hidden');
+        document.getElementById('list-view').classList.add('hidden');
+        updateGlobalStats();
+        return;
+      } else {
+        emptyState.classList.add('hidden');
+        emptyState.classList.remove('flex');
+        // Retorna aos modos salvos
+        if (appState.viewMode === 'grid') {
+          document.getElementById('calendar-grid-view').classList.remove('hidden');
+        } else {
+          document.getElementById('list-view').classList.remove('hidden');
+        }
+      }
+
+      // 3. Renderização do Calendário de Grade (Julho, Agosto, Setembro)
+      if (appState.viewMode === 'grid') {
+        const cellsGrid = document.getElementById('calendar-cells-grid');
+        cellsGrid.innerHTML = '';
+
+        // Obter offsets para o alinhamento da grade
+        // Julho inicia na Quarta (offset 2 células vazias de Seg e Ter)
+        // Agosto inicia no Sábado, mas como o prompt estipula as segundas diretamente na lista, iniciamos com Dia 3 (Segunda). Offset zero para grade direta dos dias listados.
+        // Setembro inicia na Terça (offset de 1 célula vazia correspondendo à Segunda-feira)
+        let offsetCount = 0;
+        if (appState.activeTab === 'julho') offsetCount = 2; // Quarta-feira
+        if (appState.activeTab === 'setembro') offsetCount = 1; // Terça-feira
+
+        // Adicionar células de preenchimento (cinza) no início
+        for (let i = 0; i < offsetCount; i++) {
+          const emptyCell = document.createElement('div');
+          emptyCell.className = "bg-slate-100/50 dark:bg-zinc-900/40 border border-slate-200/40 dark:border-zinc-800/40 rounded-2xl min-h-[100px] sm:min-h-[140px] opacity-40";
+          cellsGrid.appendChild(emptyCell);
+        }
+
+        // Adicionar os dias de aula mapeados
+        filteredDays.forEach(day => {
+          const meta = SUBJECTS_META[day.subject] || SUBJECTS_META['Revisão Geral'];
+          const cell = document.createElement('div');
+          
+          // Tratamento estético de conclusão
+          const bgClass = day.completed 
+            ? 'bg-slate-100 dark:bg-zinc-900 border-slate-300 dark:border-zinc-800 opacity-60 shadow-inner' 
+            : `${meta.themeClass.bg} ${meta.themeClass.border} hover:scale-[1.02] shadow-sm hover:shadow-md cursor-pointer`;
+
+          cell.className = `border rounded-2xl p-3 flex flex-col justify-between min-h-[110px] sm:min-h-[150px] transition-all relative overflow-hidden group ${bgClass}`;
+          
+          // Clique abre modal de edição
+          cell.onclick = () => openDayModal(day.id);
+
+          // Indicador de Dificuldade de fundo
+          let difficultyIndicator = '';
+          if (day.difficulty === 'easy') difficultyIndicator = '<span class="text-[10px]" title="Absorção Fácil">🟢</span>';
+          if (day.difficulty === 'medium') difficultyIndicator = '<span class="text-[10px]" title="Absorção Média">🟡</span>';
+          if (day.difficulty === 'hard') difficultyIndicator = '<span class="text-[10px]" title="Absorção Difícil">🔴</span>';
+
+          const titleDecor = day.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'font-extrabold text-slate-800 dark:text-zinc-100';
+
+          cell.innerHTML = `
+            <!-- Topo da Célula -->
+            <div class="flex justify-between items-start gap-1">
+              <span class="inline-flex items-center gap-1">
+                <span class="text-xs sm:text-sm font-black dark:text-zinc-400">${String(day.dayNum).padStart(2, '0')}</span>
+                ${difficultyIndicator}
+              </span>
+              <button onclick="toggleDirectDayComplete('${day.id}', event)" class="p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-zinc-800 transition-all text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200" title="Alternar Conclusão Rápida">
+                ${day.completed ? '✅' : '⬜'}
+              </button>
+            </div>
+            
+            <!-- Assunto / Conteúdo -->
+            <div class="my-2 flex-grow">
+              <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase ${meta.themeClass.text} bg-white/60 dark:bg-zinc-950/40 mb-1">
+                ${meta.icon} ${day.subject}
+              </span>
+              <h4 class="text-[11px] sm:text-xs font-semibold leading-tight line-clamp-3 ${titleDecor}">
+                ${day.topic}
+              </h4>
+            </div>
+
+            <!-- Rodapé / Indicadores Adicionais -->
+            <div class="flex justify-between items-center text-[9px] text-slate-400 dark:text-zinc-500 mt-1 border-t border-slate-100 dark:border-zinc-800/80 pt-1.5">
+              <span>${day.weekday}</span>
+              ${day.notes ? '<span title="Possui anotações">📝</span>' : ''}
+              ${day.timeSpent > 0 ? `<span>⏱️ ${Math.round(day.timeSpent / 60)}m</span>` : ''}
+            </div>
+          `;
+          
+          cellsGrid.appendChild(cell);
+        });
+      }
+
+      // 4. Renderização do Layout Alternativo em Lista (Todos os meses, e prioritário na Reta Final)
+      const listView = document.getElementById('list-view');
+      listView.innerHTML = '';
+
+      filteredDays.forEach(day => {
+        const isReta = day.month === 'reta-final';
+        const meta = SUBJECTS_META[day.subject] || SUBJECTS_META[isReta ? 'Reta Final' : 'Revisão Geral'];
+        
+        const item = document.createElement('div');
+
+        // Tratamento estético de conclusão
+        const bgClass = day.completed 
+          ? 'bg-slate-100 dark:bg-zinc-900 border-slate-300 dark:border-zinc-800 opacity-60 shadow-inner' 
+          : `${meta.themeClass.bg} ${meta.themeClass.border} hover:translate-x-1 shadow-sm hover:shadow-md cursor-pointer`;
+
+        item.className = `border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all group ${bgClass}`;
+        
+        item.onclick = () => openDayModal(day.id);
+
+        let difficultyBadge = '';
+        if (day.difficulty === 'easy') difficultyBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400">🟢 Fácil</span>';
+        if (day.difficulty === 'medium') difficultyBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400">🟡 Médio</span>';
+        if (day.difficulty === 'hard') difficultyBadge = '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400">🔴 Difícil</span>';
+
+        const titleDecor = day.completed ? 'line-through text-slate-400 dark:text-zinc-500' : 'font-extrabold text-slate-800 dark:text-zinc-100';
+
+        // Format Date
+        const dateParts = day.id.split('-');
+        const displayDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+        item.innerHTML = `
+          <div class="flex items-start gap-3 flex-grow">
+            <!-- Botão de Checkbox Principal -->
+            <button onclick="toggleDirectDayComplete('${day.id}', event)" class="mt-1 p-1 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:scale-105 transition-all text-sm shadow-sm">
+              ${day.completed ? '✅' : '⬜'}
+            </button>
+            
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-black text-slate-400 dark:text-zinc-500">${displayDate}</span>
+                <span class="px-2 py-0.5 bg-slate-200/50 dark:bg-zinc-850 rounded text-[9px] font-bold text-slate-500 dark:text-zinc-400 uppercase">${day.weekday}</span>
+                <span class="px-2 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase ${meta.themeClass.text} bg-white dark:bg-zinc-950/40">
+                  ${meta.icon} ${day.subject}
+                </span>
+                ${difficultyBadge}
+              </div>
+              <h4 class="text-xs sm:text-sm font-bold leading-snug ${titleDecor}">
+                ${day.topic}
+              </h4>
+              ${day.notes ? `<p class="text-[10px] text-slate-400 dark:text-zinc-500 italic line-clamp-1">Anotações: ${day.notes}</p>` : ''}
+            </div>
+          </div>
+
+          <!-- Metadados de Tempo / Botão Estudo -->
+          <div class="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 border-slate-100 dark:border-zinc-800/80 pt-2 sm:pt-0">
+            <span class="text-[10px] text-slate-400 dark:text-zinc-500 flex items-center gap-1">
+              ⏱️ ${day.timeSpent > 0 ? `${Math.round(day.timeSpent / 60)} min estudados` : 'Não iniciado'}
+            </span>
+            <button class="px-3.5 py-1.5 bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold transition-all flex items-center gap-1 shadow-sm">
+              Estudar ➜
+            </button>
+          </div>
+        `;
+
+        listView.appendChild(item);
+      });
+
+      // Atualizar barra de progresso e estatísticas gerais
+      updateGlobalStats();
+    }
+
+    // --- PRE-FLIGHT CHECK (STARTUP) ---
+    window.onload = function() {
+      initAppState();
+      buildPills();
+      buildLegends();
+      render();
+    };
+
+  </script>
+</body>
+</html>
